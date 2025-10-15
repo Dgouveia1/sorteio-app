@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎅 Sorteio Mágico de Natal | Papai Noel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Mountains+of+Christmas:wght@700&family=Great+Vibes&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-red: #b91c1c;
+      --dark-red: #7f1d1d;
+      --gold: #fbbf24;
+      --light-gold: #fef3c7;
+    }
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0c4a6e 0%, #1e3a8a 100%);
+      color: #fff;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      min-height: 100vh;
+    }
+
+    /* Efeitos visuais */
+    .snowflake {
+      position: fixed;
+      top: -10px;
+      color: #fff;
+      font-size: 1em;
+      opacity: 0.8;
+      animation: fall linear infinite;
+      z-index: 0;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0.9; }
+      100% { transform: translateY(100vh) rotate(360deg); opacity: 0.2; }
+    }
+
+    .christmas-lights {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 20px;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .light {
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      animation: blink 2s infinite;
+      box-shadow: 0 0 10px currentColor;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+
+    /* Containers */
+    #app-container {
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(12px);
+      color: #1f2937;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2), 0 0 20px rgba(255, 215, 0, 0.3);
+      position: relative;
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    /* Transições */
+    .animate-fade {
+      animation: fadeIn 0.5s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Botões */
+    .btn-primary {
+      background: linear-gradient(to right, var(--primary-red), var(--dark-red));
+      color: white;
+      font-weight: bold;
+      border-radius: 12px;
+      padding: 16px;
+      width: 100%;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(194, 24, 7, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(to right, #dc2626, #991b1b);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(255, 215, 0, 0.4);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    .btn-primary:hover::after {
+      left: 100%;
+    }
+
+    /* Cards de números da sorte */
+    .lucky-number {
+      background: linear-gradient(135deg, var(--light-gold), #fed7aa);
+      color: var(--dark-red);
+      font-weight: bold;
+      text-align: center;
+      padding: 16px 8px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lucky-number:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+    }
+
+    .lucky-number::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(255,255,255,0.3), transparent);
+      z-index: 1;
+    }
+
+    /* Modal */
+    #success-modal {
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-card {
+      background: white;
+      color: #333;
+      border-radius: 20px;
+      animation: modalAppear 0.5s ease-out;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+      position: relative;
+      overflow: hidden;
+      border: 2px solid var(--gold);
+    }
+
+    @keyframes modalAppear {
+      0% { opacity: 0; transform: scale(0.8) translateY(20px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Efeito de confete no modal */
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background-color: var(--gold);
+      opacity: 0.7;
+      animation: confetti-fall 5s linear forwards;
+      z-index: 1;
+    }
+
+    @keyframes confetti-fall {
+      0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(500px) rotate(360deg); opacity: 0; }
+    }
+
+    /* Scanner */
+    .scanner-frame {
+      border: 3px solid var(--gold);
+      border-radius: 20px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5);
+    }
+
+    .scanner-frame::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--gold);
+      animation: scan 2s linear infinite;
+      z-index: 10;
+    }
+
+    @keyframes scan {
+      0% { top: 0; }
+      50% { top: calc(100% - 4px); }
+      100% { top: 0; }
+    }
+
+    /* Tipografia especial */
+    .christmas-font {
+      font-family: 'Mountains of Christmas', cursive;
+    }
+
+    .cursive-font {
+      font-family: 'Great Vibes', cursive;
+    }
+
+    /* Header com efeito */
+    .header-glow {
+      text-shadow: 0 0 10px rgba(255, 215, 0, 0.7);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Luzes de Natal -->
+  <div class="christmas-lights" id="christmas-lights"></div>
+
+  <!-- Flocos de neve -->
+  <script>
+    // Criar flocos de neve
+    for (let i = 0; i < 50; i++) {
+      const flake = document.createElement('div');
+      flake.className = 'snowflake';
+      flake.textContent = '❄';
+      flake.style.left = Math.random() * 100 + 'vw';
+      flake.style.animationDuration = (5 + Math.random() * 15) + 's';
+      flake.style.fontSize = (10 + Math.random() * 20) + 'px';
+      flake.style.opacity = 0.3 + Math.random() * 0.7;
+      document.body.appendChild(flake);
+    }
+
+    // Criar luzes de Natal
+    const lightsContainer = document.getElementById('christmas-lights');
+    const colors = ['#ff0000', '#00ff00', '#ffff00', '#ff00ff', '#00ffff'];
+    
+    for (let i = 0; i < 30; i++) {
+      const light = document.createElement('div');
+      light.className = 'light';
+      light.style.left = (i * 35) + 'px';
+      light.style.backgroundColor = colors[i % colors.length];
+      light.style.animationDelay = (i * 0.2) + 's';
+      lightsContainer.appendChild(light);
+    }
+  </script>
+
+  <div id="app-container" class="max-w-md mx-auto min-h-screen mt-4 mb-4 p-6 animate-fade">
+
+    <!-- Tela de Login -->
+    <div id="login-view" class="h-screen flex flex-col justify-center">
+      <div class="text-center mb-10">
+        <div class="mb-4">
+          <span class="text-5xl">🎅</span>
+        </div>
+        <h1 class="text-4xl christmas-font text-red-700 header-glow">Sorteio Mágico de Natal</h1>
+        <p class="text-slate-600 mt-4">Cadastre-se e concorra a prêmios incríveis!</p>
+      </div>
+      
+      <form id="login-form" class="space-y-5">
+        <div class="space-y-2">
+          <label class="block text-sm font-medium text-slate-700">Nome Completo</label>
+          <input id="name" required class="w-full bg-slate-100 border border-slate-300 px-4 py-3 rounded-lg focus:ring-2 focus:ring-red-600 focus:border-transparent transition-all" placeholder="Ex: Maria Silva">
+        </div>
+        <div class="space-y-2">
+          <label class="block text-sm font-medium text-slate-700">CPF</label>
+          <input id="cpf" required class="w-full bg-slate-100 border border-slate-300 px-4 py-3 rounded-lg focus:ring-2 focus:ring-red-600 focus:border-transparent transition-all" placeholder="000.000.000-00">
+        </div>
+        <button type="submit" class="btn-primary mt-4 flex items-center justify-center gap-2">
+          <span>🎁</span> Participar do Sorteio
+        </button>
+      </form>
+      
+      <p class="text-xs text-center text-slate-500 mt-8">
+        Seus dados estão seguros. Usaremos apenas para validar sua participação.
+      </p>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard-view" class="hidden animate-fade">
+      <header class="flex justify-between items-center pb-6 border-b border-slate-200">
+        <div>
+          <p class="text-sm text-slate-500">Boas-vindas,</p>
+          <h2 id="user-name" class="text-2xl font-bold text-red-700 cursive-font"></h2>
+        </div>
+        <button id="logout-button" class="text-slate-500 hover:text-red-600 transition-colors p-2 rounded-full hover:bg-slate-100" title="Sair">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+        </button>
+      </header>
+
+      <div class="mt-8">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="text-xl">🎟️</span>
+          <h3 class="text-lg font-semibold text-slate-700">Seus Números da Sorte</h3>
+        </div>
+        
+        <div id="lucky-numbers-container" class="mt-4 grid grid-cols-2 gap-4"></div>
+        
+        <div id="no-numbers-message" class="hidden text-center mt-12 text-slate-500">
+          <div class="mb-4 text-4xl">🎄</div>
+          <p class="text-lg">Você ainda não tem números da sorte.</p>
+          <p class="text-sm text-slate-400 mt-2">Escaneie um cupom fiscal para ganhar números!</p>
+        </div>
+      </div>
+
+      <div class="fixed bottom-6 left-1/2 -translate-x-1/2 w-full max-w-md px-6">
+        <button id="scan-button" class="btn-primary flex items-center justify-center gap-3 py-4">
+          <span class="text-xl">📸</span>
+          <span class="text-lg">Escanear Cupom Fiscal</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tela do Scanner -->
+    <div id="scanner-view" class="hidden flex-col justify-center items-center h-screen text-center">
+      <h2 class="text-2xl font-bold text-white mb-2">Escaneie o QR Code</h2>
+      <p class="text-slate-300 mb-6">Posicione o código dentro da área destacada</p>
+      
+      <div class="scanner-frame w-64 h-64">
+        <div id="qr-reader-container" class="w-full h-full bg-slate-800"></div>
+      </div>
+      
+      <button id="back-to-dashboard-button" class="mt-8 bg-white/20 text-white px-8 py-3 rounded-lg hover:bg-white/30 transition-colors flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        Voltar
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Modal de Sucesso -->
+  <div id="success-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50">
+    <div class="modal-card p-6 text-center w-full max-w-sm">
+      <div id="confetti-container"></div>
+      
+      <div class="mx-auto bg-green-100 rounded-full h-20 w-20 flex items-center justify-center mb-4 relative z-10">
+        <span class="text-3xl">✅</span>
+      </div>
+      
+      <h3 class="text-2xl font-bold mt-2 text-green-700 cursive-font">Cupom Validado!</h3>
+      
+      <div id="receipt-info" class="bg-slate-50 text-left p-4 rounded-lg my-4 text-slate-700 border border-slate-200">
+        <!-- Informações do cupom serão inseridas aqui -->
+      </div>
+      
+      <p class="text-slate-600">Você ganhou <strong id="new-numbers-count" class="text-red-600 text-xl"></strong> novos números da sorte!</p>
+      
+      <button id="close-modal-button" class="btn-primary mt-5 flex items-center justify-center gap-2">
+        <span>🎄</span>
+        Ver Meus Números
+      </button>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Elementos da DOM
+      const loginView = document.getElementById('login-view');
+      const dashboardView = document.getElementById('dashboard-view');
+      const scannerView = document.getElementById('scanner-view');
+      const loginForm = document.getElementById('login-form');
+      const nameInput = document.getElementById('name');
+      const cpfInput = document.getElementById('cpf');
+      const userNameDisplay = document.getElementById('user-name');
+      const luckyNumbersContainer = document.getElementById('lucky-numbers-container');
+      const noNumbersMessage = document.getElementById('no-numbers-message');
+      const scanButton = document.getElementById('scan-button');
+      const backToDashboardButton = document.getElementById('back-to-dashboard-button');
+      const logoutButton = document.getElementById('logout-button');
+      const successModal = document.getElementById('success-modal');
+      const closeModalButton = document.getElementById('close-modal-button');
+      const receiptInfo = document.getElementById('receipt-info');
+      const newNumbersCount = document.getElementById('new-numbers-count');
+      const confettiContainer = document.getElementById('confetti-container');
+      
+      let html5QrCode = null;
+      const VALOR_MINIMO_POR_NUMERO = 50.00;
+
+      // Funções de gerenciamento de dados
+      const getUserData = () => JSON.parse(localStorage.getItem('userData')) || { name: '', cpf: '', luckyNumbers: [] };
+      const setUserData = (data) => localStorage.setItem('userData', JSON.stringify(data));
+
+      // Funções de visualização
+      function showView(view) {
+        [loginView, dashboardView, scannerView].forEach(v => v.classList.add('hidden'));
+        view.classList.remove('hidden');
+      }
+
+      function initializeApp() {
+        const userData = getUserData();
+        if (userData && userData.name && userData.cpf) {
+          renderDashboard(userData);
+          showView(dashboardView);
+        } else {
+          showView(loginView);
+        }
+      }
+
+      function handleLogin(e) {
+        e.preventDefault();
+        const userData = { 
+          name: nameInput.value.trim(), 
+          cpf: cpfInput.value.trim(), 
+          luckyNumbers: getUserData().luckyNumbers || [] 
+        };
+        setUserData(userData);
+        renderDashboard(userData);
+        showView(dashboardView);
+      }
+
+      function handleLogout() {
+        localStorage.removeItem('userData');
+        nameInput.value = '';
+        cpfInput.value = '';
+        showView(loginView);
+      }
+
+      function renderDashboard(userData) {
+        userNameDisplay.textContent = userData.name.split(' ')[0];
+        luckyNumbersContainer.innerHTML = '';
+        
+        if (userData.luckyNumbers && userData.luckyNumbers.length > 0) {
+          noNumbersMessage.classList.add('hidden');
+          userData.luckyNumbers.forEach(num => {
+            const el = document.createElement('div');
+            el.className = 'lucky-number';
+            el.textContent = num;
+            luckyNumbersContainer.appendChild(el);
+          });
+        } else {
+          noNumbersMessage.classList.remove('hidden');
+        }
+      }
+
+      // Scanner functions
+      function startScanner() {
+        showView(scannerView);
+        html5QrCode = new Html5Qrcode("qr-reader-container");
+        html5QrCode.start(
+          { facingMode: "environment" }, 
+          { 
+            fps: 10, 
+            qrbox: { width: 250, height: 250 } 
+          }, 
+          () => {
+            // Simulação de leitura bem-sucedida
+            stopScanner();
+            processFakeReceipt();
+          },
+          () => {
+            // Código de erro silencioso
+          }
+        );
+      }
+
+      function stopScanner() {
+        if (html5QrCode && html5QrCode.isScanning) {
+          html5QrCode.stop().then(() => {
+            html5QrCode.clear();
+          }).catch(() => {
+            // Ignorar erros ao parar
+          });
+        }
+      }
+
+      function processFakeReceipt() {
+        // Simulação de dados do cupom fiscal
+        const stores = ["Papai Noel Store", "Natal Mágico", "Presentes & Cia", "Boutique do Noel"];
+        const fakeReceipt = { 
+          store: stores[Math.floor(Math.random() * stores.length)], 
+          value: (Math.random() * 300 + 50).toFixed(2), 
+          date: new Date().toLocaleDateString('pt-BR'),
+          time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+        };
+        
+        const count = Math.floor(parseFloat(fakeReceipt.value) / VALOR_MINIMO_POR_NUMERO);
+        const userData = getUserData();
+        const newNums = [];
+        
+        for (let i = 0; i < count; i++) {
+          const num = Math.floor(100000 + Math.random() * 900000);
+          newNums.push(num);
+          userData.luckyNumbers.push(num);
+        }
+        
+        setUserData(userData);
+        showSuccessModal(fakeReceipt, count, newNums);
+      }
+
+      function showSuccessModal(receipt, count, newNumbers) {
+        // Criar efeito de confete
+        createConfetti();
+        
+        receiptInfo.innerHTML = `
+          <div class="flex justify-between items-center mb-2">
+            <span class="font-semibold">${receipt.store}</span>
+            <span class="text-sm text-slate-500">${receipt.date}</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-slate-600">Valor:</span>
+            <span class="font-bold text-lg text-green-700">R$ ${parseFloat(receipt.value).toFixed(2).replace('.', ',')}</span>
+          </div>
+          <div class="mt-3 text-sm text-slate-500">
+            <p>Novos números: ${newNumbers.join(', ')}</p>
+          </div>
+        `;
+        
+        newNumbersCount.textContent = count;
+        successModal.classList.remove('hidden');
+      }
+
+      function hideSuccessModal() {
+        successModal.classList.add('hidden');
+        initializeApp();
+      }
+
+      function createConfetti() {
+        confettiContainer.innerHTML = '';
+        const colors = ['#fbbf24', '#ef4444', '#10b981', '#3b82f6', '#8b5cf6'];
+        
+        for (let i = 0; i < 50; i++) {
+          const confetti = document.createElement('div');
+          confetti.className = 'confetti';
+          confetti.style.left = Math.random() * 100 + '%';
+          confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+          confetti.style.width = (5 + Math.random() * 10) + 'px';
+          confetti.style.height = (5 + Math.random() * 10) + 'px';
+          confetti.style.animationDuration = (3 + Math.random() * 4) + 's';
+          confetti.style.animationDelay = (Math.random() * 2) + 's';
+          confettiContainer.appendChild(confetti);
+        }
+      }
+
+      // Formatação do CPF
+      cpfInput.addEventListener('input', e => {
+        let v = e.target.value.replace(/\D/g, '');
+        v = v.substring(0, 11);
+        v = v.replace(/(\d{3})(\d)/, '$1.$2');
+        v = v.replace(/(\d{3})(\d)/, '$1.$2');
+        v = v.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+        e.target.value = v;
+      });
+
+      // Event listeners
+      loginForm.addEventListener('submit', handleLogin);
+      scanButton.addEventListener('click', startScanner);
+      backToDashboardButton.addEventListener('click', () => { 
+        stopScanner(); 
+        showView(dashboardView); 
+      });
+      logoutButton.addEventListener('click', handleLogout);
+      closeModalButton.addEventListener('click', hideSuccessModal);
+
+      // Inicializar aplicação
+      initializeApp();
+    });
+  </script>
+</body>
+</html>
