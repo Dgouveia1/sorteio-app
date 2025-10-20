@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Natal Premiado Paineiras Shopping</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Jost:wght@400;700&family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="icon" href="https://paineirasshopping.com.br/wp-content/uploads/2024/05/favicon-paineiras-150x150.png" sizes="32x32"/>
+</head>
+<body>
+    <div id="admin-panel" class="page active">
+        <div class="admin-layout">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div>
+                    <div class="sidebar-header">
+                        <img src="https://paineirasshopping.com.br/wp-content/uploads/2024/04/Logo-Preto-PNG.png" alt="Logo Paineiras Shopping" class="sidebar-logo">
+                    </div>
+                    <nav class="sidebar-nav">
+                        <ul>
+                            <li><a href="#admin-home" class="nav-link active" data-page="admin-home"><i class="fas fa-home"></i> <span>Início</span></a></li>
+                            <li><a href="#admin-lojistas" class="nav-link" data-page="admin-lojistas"><i class="fas fa-store"></i> <span>Lojistas</span></a></li>
+                            <li><a href="#admin-clientes" class="nav-link" data-page="admin-clientes"><i class="fas fa-users"></i> <span>Clientes</span></a></li>
+                        </ul>
+                    </nav>
+                </div>
+                <button class="logout-btn" onclick="window.location.href='cliente.html'"><i class="fas fa-sign-out-alt"></i> Sair</button>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="admin-main">
+                <div id="admin-home" class="admin-page active">
+                    <h1>Dashboard</h1>
+                    <p>Visão geral da campanha "Natal Premiado".</p>
+
+                    <div class="status-cards">
+                        <div class="card">
+                            <h3><i class="fas fa-shopping-cart"></i> Compras Cadastradas</h3>
+                            <p id="admin-total-compras">0</p>
+                        </div>
+                        <div class="card">
+                            <h3><i class="fas fa-ticket-alt"></i> Números da Sorte Gerados</h3>
+                            <p id="admin-total-numeros">0</p>
+                        </div>
+                        <div class="card">
+                            <h3><i class="fas fa-users"></i> Clientes Cadastrados</h3>
+                            <p id="admin-total-clientes">0</p>
+                        </div>
+                    </div>
+
+                    <div class="admin-widgets">
+                        <div class="widget">
+                            <h3>Ranking de Lojistas (por nº de sorteios)</h3>
+                            <ol id="admin-ranking-lojistas"></ol>
+                        </div>
+                        <div class="widget">
+                            <h3>Estatísticas Gerais (Simulação)</h3>
+                            <div class="chart-container">
+                                <canvas id="stats-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Lojistas Page -->
+                <div id="admin-lojistas" class="admin-page">
+                    <h1>Gerenciar Lojistas</h1>
+                    <p>Adicione, edite ou remova lojistas do sistema.</p>
+                    <button id="add-lojista-btn" class="submit-btn">Adicionar Novo Lojista</button>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nome da Loja</th>
+                                    <th>Responsável</th>
+                                    <th>Usuário</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="lojistas-table-body">
+                                <!-- Lojistas serão inseridos aqui via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Admin Clientes Page -->
+                <div id="admin-clientes" class="admin-page">
+                    <h1>Clientes Cadastrados</h1>
+                    <p>Visualize os clientes que participam da campanha.</p>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>CPF</th>
+                                    <th>Telefone</th>
+                                    <th>E-mail</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clientes-table-body">
+                                <!-- Clientes serão inseridos aqui via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal para Adicionar/Editar Lojista -->
+    <div id="lojista-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2 id="modal-title">Adicionar Novo Lojista</h2>
+            <form id="lojista-form">
+                <input type="hidden" id="lojista-id">
+                <div class="input-group">
+                    <label for="nomeLoja">Nome da Loja</label>
+                    <input type="text" id="nomeLoja" required>
+                </div>
+                <div class="input-group">
+                    <label for="responsavel">Responsável</label>
+                    <input type="text" id="responsavel" required>
+                </div>
+                <div class="input-group">
+                    <label for="usuario">Usuário</label>
+                    <input type="text" id="usuario" required>
+                </div>
+                <div class="input-group">
+                    <label for="senha">Senha</label>
+                    <input type="password" id="senha" required>
+                </div>
+                <button type="submit" class="submit-btn">Salvar</button>
+            </form>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>
+
